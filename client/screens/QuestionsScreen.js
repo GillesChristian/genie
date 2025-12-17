@@ -10,9 +10,10 @@ import {
 
 export default function QuestionsScreen({ route }) {
   const {
-    questionType = "mcq",
-    numQuestions = 5,
-    difficulty,
+    questions: receivedQuestions = [],
+    quiz,
+    mode,
+    questionType,
   } = route.params || {};
   const [showAnswers, setShowAnswers] = useState(false);
 
@@ -24,18 +25,22 @@ export default function QuestionsScreen({ route }) {
       .toLowerCase();
   };
 
-  // Mock generated questions (options are plain letters to avoid punctuation mismatch)
-  const questions = Array.from({ length: numQuestions }, (_, i) => ({
-    id: i + 1,
-    question: `Question ${i + 1} text`,
-    // options now are simple values (label + text can be separated if you want)
-    options: ["A", "B", "C", "D"].map((label) => ({
-      label,
-      text: `Option ${label} for question ${i + 1}`,
-    })),
-    correct: "A", // plain letter to match options
-    answer: `Explanation for question ${i + 1}`,
-  }));
+  // Format questions from backend
+  const questions = receivedQuestions.map((q, i) => {
+    const options = typeof q.options === 'string' ? JSON.parse(q.options) : q.options;
+    return {
+      id: q.id || i + 1,
+      question: q.question,
+      options: Array.isArray(options) && options.length > 0 
+        ? options.map((opt, idx) => ({
+            label: String.fromCharCode(65 + idx), // A, B, C, D
+            text: opt,
+          }))
+        : [],
+      correct: q.answer,
+      answer: q.answer,
+    };
+  });
 
   return (
     <ScrollView

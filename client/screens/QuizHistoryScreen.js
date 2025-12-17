@@ -26,7 +26,7 @@ export default function QuizHistoryScreen({ navigation }) {
   const renderItem = ({ item }) => (
     <View style={styles.card}>
       <View style={styles.rowBetween}>
-        <Text style={styles.quizTitle}>{item.quizType.toUpperCase()}</Text>
+        <Text style={styles.quizTitle}>{item.quizType}</Text>
         <Text style={styles.date}>{item.date}</Text>
       </View>
 

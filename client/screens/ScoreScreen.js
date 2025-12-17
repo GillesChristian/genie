@@ -13,7 +13,9 @@ import { format } from "date-fns";
 const { width } = Dimensions.get("window");
 
 export default function ScoreScreen({ route, navigation }) {
-  const { totalQuestions, correctAnswers } = route.params;
+  const { total = 0, score = 0, answers = [], quiz } = route.params;
+  const totalQuestions = total;
+  const correctAnswers = score;
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;

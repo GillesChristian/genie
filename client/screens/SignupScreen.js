@@ -10,7 +10,7 @@ import {
   ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-const API_BASE = "http://192.168.100.166:5000/api";
+const API_BASE = "http://192.168.100.151:5000/api";
 
 
 export default function SignupScreen({ navigation }) {

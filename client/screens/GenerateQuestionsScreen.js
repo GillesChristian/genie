@@ -6,18 +6,22 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 
 export default function GenerateQuestionsScreen({ route, navigation }) {
-  const { file } = route.params || {};
+  const { file, quiz } = route.params || {};
   const [questionType, setQuestionType] = useState(null);
   const [difficulty, setDifficulty] = useState(null);
   const [numQuestions, setNumQuestions] = useState(5);
   const [timer, setTimer] = useState(null);
   const [showCancel, setShowCancel] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   console.log("File received:", file);
+  console.log("Quiz received:", quiz);
 
   const handleReset = () => {
     setQuestionType(null);
@@ -30,44 +34,65 @@ export default function GenerateQuestionsScreen({ route, navigation }) {
   const getButtonText = () =>
     timer === "yes" ? "Take Quiz" : "Generate Questions";
 
-const handleGenerate = async () => {
-  try {
-    const response = await fetch("https://your-api.com/generate-questions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        fileId: file.id,
-        questionType,
-        difficulty,
-        numQuestions,
+  const handleGenerate = async () => {
+    if (!quiz || !quiz.id) {
+      Alert.alert("Error", "Quiz data is missing. Please upload a file first.");
+      return;
+    }
+
+    try {
+      setIsGenerating(true);
+
+      const response = await fetch(
+        "http://192.168.100.151:5000/api/quiz/generate",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            quizId: quiz.id,
+            questionType,
+            difficulty,
+            numQuestions,
+          }),
+        }
+      );
+
+      const data = await response.json();
+      console.log("Generated questions data:", data);
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to generate questions");
+      }
+
+      navigation.navigate(timer === "yes" ? "Quiz" : "Questions", {
+        questions: data.questions,
+        quiz: quiz,
         mode: timer === "yes" ? "quiz" : "questions",
-      }),
-    });
-
-    const data = await response.json();
-    console.log("Generated questions data:", data);
-
-    navigation.navigate("Summary", {
-      questions: data.questions,
-      mode: data.mode,
-    });
-  } catch (error) {
-    console.error(error);
-  }
-};
-
+        questionType,
+      });
+    } catch (error) {
+      console.error("Error generating questions:", error);
+      Alert.alert(
+        "Error",
+        error.message || "Failed to generate questions. Please try again."
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.headerRow}>
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity
+          onPress={() => {
             handleGenerate();
-            navigation.goBack()
-            }
-          }>
+            navigation.goBack();
+          }}
+        >
           <Ionicons name="arrow-back" size={28} color="#333" />
         </TouchableOpacity>
         <Text style={styles.headerText}>Generate Questions</Text>
@@ -220,18 +245,18 @@ const handleGenerate = async () => {
       {/* Generate / Take Quiz Button */}
       {difficulty && (
         <TouchableOpacity
-          style={styles.generateButton}
-          onPress={() =>
-            navigation.navigate("Summary", {
-              file,
-              questionType,
-              difficulty,
-              numQuestions,
-              timer,
-            })
-          }
+          style={[
+            styles.generateButton,
+            isGenerating && styles.generateButtonDisabled,
+          ]}
+          onPress={handleGenerate}
+          disabled={isGenerating}
         >
-          <Text style={styles.generateButtonText}>{getButtonText()}</Text>
+          {isGenerating ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.generateButtonText}>{getButtonText()}</Text>
+          )}
         </TouchableOpacity>
       )}
     </ScrollView>
@@ -320,5 +345,8 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     fontSize: 16,
+  },
+  generateButtonDisabled: {
+    opacity: 0.6,
   },
 });

@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -22,7 +22,7 @@ model Quiz {
   userId        Int
   title         String    
   documentPath  String
-  extractedText String?   @db.LongText
+  extractedText String?   @db.Text
   questionType  String
   difficulty    String
   numQuestions  Int

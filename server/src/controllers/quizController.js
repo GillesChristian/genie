@@ -1,21 +1,38 @@
 import { PrismaClient } from "@prisma/client";
-import { extractTextFromPDF } from "../utils/pdfParser.js";
 import { generateQuestionsWithGemini } from "../utils/gemini.js";
+import { generateQuestionsWithOpenAI } from "../utils/openai.js";
 
 const prisma = new PrismaClient();
 
 export const generateQuizQuestions = async (req, res) => {
   try {
-    const { quizId, questionType, difficulty, numQuestions } = req.body;
+    const { quizId, questionType, difficulty, numQuestions, aiProvider = "openai" } = req.body;
 
     const quiz = await prisma.quiz.findUnique({ where: { id: Number(quizId) } });
     if (!quiz) return res.status(404).json({ error: "Quiz not found" });
 
-    // Extract text from uploaded PDF
-    const text = await extractTextFromPDF(quiz.documentPath);
+    if (!quiz.extractedText) {
+      return res.status(400).json({ error: "No text extracted from document" });
+    }
 
-    // Generate questions with Gemini AI
-    const questions = await generateQuestionsWithGemini(text, questionType, difficulty, numQuestions);
+    // Generate questions with selected AI provider
+    let questions;
+    if (aiProvider === "openai") {
+      questions = await generateQuestionsWithOpenAI(
+        quiz.extractedText,
+        questionType,
+        difficulty,
+        numQuestions
+      );
+      console.log("OpenAI generated questions:", questions);
+    } else {
+      questions = await generateQuestionsWithGemini(
+        quiz.extractedText,
+        questionType,
+        difficulty,
+        numQuestions
+      );
+    }
 
     // Save questions in Prisma
     await prisma.question.createMany({

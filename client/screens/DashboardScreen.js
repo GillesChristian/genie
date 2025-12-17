@@ -96,7 +96,7 @@ export default function DashboardScreen({ navigation, route }) {
       formData.append("userId", String(userId));
 
       setIsUploading(true);
-      const response = await fetch("http://192.168.100.166:5000/api/upload", {
+      const response = await fetch("http://192.168.100.151:5000/api/upload", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${userToken}`,
@@ -118,8 +118,13 @@ export default function DashboardScreen({ navigation, route }) {
       }
 
       Alert.alert("Success", "File uploaded successfully!");
+      console.log("Quiz data:", data.quiz);
       navigation.navigate("GenerateQuestions", {
-        file: data.filePath,
+        file: {
+          name: fileName,
+          size: fileInfo.size,
+          path: data.filePath,
+        },
         quiz: data.quiz,
       });
     } catch (error) {

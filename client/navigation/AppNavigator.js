@@ -79,9 +79,9 @@ export default function App() {
         
         <Stack.Screen name="GenerateQuestions" component={GenerateQuestionsScreen} />
         <Stack.Screen name="Summary" component={SummaryScreen} />
-        <Stack.Screen name="QuestionsScreen" component={QuestionsScreen} />
-        <Stack.Screen name="QuizScreen" component={QuizScreen} />
-        <Stack.Screen name="ScoreScreen" component={ScoreScreen} />
+        <Stack.Screen name="Questions" component={QuestionsScreen} />
+        <Stack.Screen name="Quiz" component={QuizScreen} />
+        <Stack.Screen name="Score" component={ScoreScreen} />
         <Stack.Screen name="ProfileSettings" component={ProfileSettings} />
         <Stack.Screen name="NotificationSettings" component={NotificationSettings} />
         <Stack.Screen name="PrivacySettings" component={PrivacySettings} />
