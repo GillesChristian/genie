@@ -4,5 +4,6 @@
         "officedocument",
         "openxmlformats",
         "wordprocessingml"
-    ]
+    ],
+    "prisma.pinToPrisma6": true
 }
