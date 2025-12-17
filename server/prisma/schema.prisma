@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id       Int      @id @default(autoincrement())
+  name     String
+  email    String   @unique
+  password String
+  quizzes  Quiz[]
+  history  History[]
+}
+
+model Quiz {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  title         String    
+  documentPath  String
+  extractedText String? 
+  questionType  String
+  difficulty    String
+  numQuestions  Int
+  timerEnabled  Boolean
+  questions     Question[]
+  histories     History[]
+  createdAt     DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+
+model Question {
+  id          Int       @id @default(autoincrement())
+  quizId      Int
+  question    String
+  options     String?
+  answer      String
+  quiz        Quiz      @relation(fields: [quizId], references: [id])
+}
+
+model History {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  quizId    Int
+  score     Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  quiz      Quiz     @relation(fields: [quizId], references: [id])
+}
